@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Наш новогодний стол</title>
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f5ef;--card:white;--ink:#172e29;--muted:#60716c;--green:#00694f;--soft:#e6f4ec;color-scheme:light}
+:root.dark{--bg:#101917;--card:#1b2926;--ink:#effaf4;--muted:#acbfb8;--green:#8ce4bc;--soft:#213e34;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px 15px 108px}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#073e36,#106650);color:white;padding:23px 20px;border-radius:26px}
+svg{position:absolute;right:-8px;top:0;width:38%;height:100%}
+h1{font-size:clamp(25px,7vw,34px);line-height:1.07;letter-spacing:-1px;margin:10px 0 15px}
+small{font-size:13px;color:var(--muted)}
+header small{color:#ffe0a2;font-weight:700;letter-spacing:1.7px;font-size:11px}
+#meta{font-size:14px;color:#dcf7e9}
+button,input,textarea,select{font:inherit;border:0;border-radius:15px;padding:13px;background:var(--bg);color:inherit;min-width:0}
+button{font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55}
+.primary,nav .active{background:var(--green);color:var(--card)}
+nav{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:6px 0}
+nav button,article button{font-size:14px;padding:11px 14px;background:var(--card);border-radius:24px;white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#session{padding:9px 3px 4px}
+h2{font-size:21px;margin:20px 2px 11px;letter-spacing:-.5px}
+article,#login{background:var(--card);padding:16px;border-radius:20px;margin:10px 0;box-shadow:0 2px 6px #00291506}
+article{display:flex;gap:13px;align-items:flex-start}
+.icon{font-size:28px;display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:17px;background:#ffedce}
+article:nth-of-type(even) .icon{background:#ffdfda}
+strong{font-size:17px;display:block;overflow-wrap:anywhere}
+article button{display:block;color:var(--green);background:var(--soft);margin-top:10px;font-size:13px;padding:11px}
+footer{position:fixed;bottom:0;left:0;right:0;padding:16px 15px calc(13px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 20%)}
+footer button{display:block;width:100%;max-width:650px;margin:auto;min-height:53px}
+dialog{background:var(--card);color:inherit;border:0;border-radius:25px 25px 0 0;margin:auto auto 0;width:min(100%,680px);max-width:100%;padding:17px 17px calc(18px + env(safe-area-inset-bottom));max-height:90dvh}
+dialog[open]{display:flex;flex-direction:column;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateY(100%)}}
+dialog::backdrop{background:#02141288}
+body:has(dialog[open]){overflow:hidden}
+dialog h2,#login h2{margin:0;overflow-wrap:anywhere}
+#close{flex:none;padding:8px 14px}
+form,label{display:grid;gap:10px}
+form{margin-top:15px}
+input,select,textarea{width:100%;resize:none}
+#thread{overflow:auto;min-height:85px;overscroll-behavior:contain}
+p{overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}
+#thread div{margin-top:12px;border-top:1px solid var(--bg);padding-top:10px}
+.err{color:var(--ink);background:var(--soft);border-radius:12px;padding:10px}
+:empty.err,[hidden]{display:none!important}
+@media(max-width:360px){article{padding:12px;gap:8px}.icon{width:40px;height:40px;font-size:22px}article button{padding:10px 6px}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+</style></head>
+<body><main>
+<header>
+<svg viewBox="0 0 150 160" aria-hidden="true">
+<defs><radialGradient id="red" cx=".28" cy=".24" r=".8"><stop stop-color="#ffac85"/><stop offset=".45" stop-color="#ee523b"/><stop offset="1" stop-color="#a2212d"/></radialGradient>
+<path id="star" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10" fill="#ffdf95"/></defs>
+<path stroke="#ffdc89" d="M60 0V57M117 0V26"/>
+<rect x="51" y="49" width="18" height="13" rx="3" fill="#eaba69"/>
+<circle cx="60" cy="94" r="39" fill="url(#red)"/>
+<path d="M22 86Q60 112 98 86M22 96Q60 122 98 96" fill="none" stroke="#ffe2aa" stroke-width="3"/>
+<circle cx="117" cy="45" r="22" fill="#ffcf77"/>
+<path d="M100 31Q119 40 127 64M96 45Q108 49 115 66M111 24Q133 37 136 55" stroke="#fff1bc" stroke-width="5" fill="none"/>
+<use href="#star" x="17" y="38"/><use href="#star" x="118" y="118"/><use href="#star" x="85" y="18"/>
+</svg>
+<small>31 ДЕКАБРЯ</small><h1>Новогодний<br>стол</h1><div id="meta">Меню на пятерых</div>
+</header>
+<p id="error" class="err" role="alert"></p>
+<section id="login" hidden><h2>Вход по приглашению</h2>
+<p id="info">Проверяем доступ…</p>
+<button class="primary" id="accept" hidden>Принять приглашение</button></section>
+<section id="app" hidden>
+<div class="row" id="session"><small id="status"></small></div>
+<nav id="tabs" aria-label="Разделы"></nav><div id="menu"></div>
+<footer><button id="add" class="primary">➕ Предложить блюдо</button></footer></section>
+</main>
+<dialog id="sheet" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Закрыть">✕</button></div>
+<div id="thread"></div>
+<form id="comment"><div class="row"><textarea id="message" rows="2" placeholder="Ваш комментарий" aria-label="Комментарий" maxlength="700" required></textarea><button class="primary" aria-label="Отправить">➤</button></div></form>
+<form id="proposal"><label>Название<input id="title" maxlength="90" required placeholder="Например, запечённая утка"></label><label>Раздел<select id="category"></select></label><button class="primary">Добавить в меню</button></form>
+<p class="err" id="warning" role="alert"></p></dialog>
+<script type="module">
+const firebaseConfig = {
+ apiKey:"AIzaSyBrTMUIQlRXRV9tYr3Wpo6AfeOFIb9AcmA",
+ authDomain:"novii-god-d2f60.firebaseapp.com",
+ projectId:"novii-god-d2f60",
+ storageBucket:"novii-god-d2f60.firebasestorage.app",
+ messagingSenderId:"742074003527",
+ appId:"1:742074003527:web:cf09375a0fbacdfeb24162",
+ measurementId:"G-D054934T9Q"
+};
+
+const $=id=>document.getElementById(id), tg=window.Telegram?.WebApp;
+const media=matchMedia('(prefers-color-scheme: dark)');
+function theme(){
+ const root=document.documentElement;
+ root.classList.toggle('dark',tg?.initData ? tg.colorScheme==='dark' : media.matches);
+ if(tg?.initData){
+ const p=tg.themeParams;
+ for(const [key,value] of Object.entries({bg:p.secondary_bg_color,card:p.bg_color,ink:p.text_color,muted:p.hint_color}))
+ if(value)root.style.setProperty('--'+key,value);
+ }
+}
+theme();media.addEventListener('change',theme);tg?.onEvent('themeChanged',theme);tg?.ready();tg?.expand();
+const groups=['Салаты','Бутерброды','Основное','Закуски','Десерт','Напитки'];
+const initial=[
+ ['🦀 Крабовый','🥚 Мимоза','🥗 Оливье'],
+ ['🥖 С красной икрой','🐟 С красной рыбой','🍞 Со шпротами'],
+ ['🍖 Свиные рёбрышки в медово-соевом соусе с картошкой'],
+ ['🥚 Фаршированные яйца','🧀 Сырная и мясная нарезка','🥒 Овощная нарезка'],
+ ['🍰 Торт или bûche','🍊 Мандарины','🍇 Виноград'],
+ ['🥂 Игристое','🧃 Сок','🫧 Газировка']
+].flatMap((list,g)=>list.map((s,i)=>({id:'base-'+g+'-'+i,g,icon:s.split(' ')[0],title:s.slice(s.indexOf(' ')+1)})));
+function el(tag,text,parent){
+ const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;
+}
+let filter=-1,current=null,items=[],author,save,stop,uid,ready=false;
+const sheet=$('sheet'),demo=!firebaseConfig;
+groups.forEach((g,i)=>el('option',g,$('category')).value=i);
+['Все',...groups].forEach((g,i)=>{
+ const b=el('button',g,$('tabs'));
+ b.onclick=()=>{filter=i-1;render();b.scrollIntoView({block:'nearest',inline:'nearest'})};
+});
+function render(){
+ const dishes=initial.concat(items.filter(x=>x.kind==='dish'));
+ $('meta').textContent='5 друзей  ·  '+dishes.length+' '+(dishes.length%100>=11&&dishes.length%100<=14?'блюд':(['блюд','блюдо','блюда','блюда','блюда'][dishes.length%10]||'блюд'));
+ const counts=new Map();
+ for(const x of items)if(x.kind==='comment')counts.set(x.dish,(counts.get(x.dish)||0)+1);
+ [...$('tabs').children].forEach((b,i)=>{b.classList.toggle('active',filter===i-1);b.setAttribute('aria-pressed',filter===i-1)});
+ const menu=$('menu');menu.replaceChildren();
+ groups.forEach((name,g)=>{
+ if(filter!==-1&&filter!==g)return;
+ el('h2',name,menu);
+ for(const d of dishes.filter(x=>x.g===g)){
+ const card=el('article','',menu);
+ el('span',d.icon||['🥗','🥪','🍽️','🫒','🍰','🍹'][g],card).className='icon';
+ const body=el('div','',card);el('strong',d.title,body);
+ if(d.author)el('small','От '+d.author,body);
+ el('button','💬 Комментировать · '+(counts.get(d.id)||0),body).onclick=()=>openSheet(d);
+ }
+ });
+ if(current)thread();
+}
+function thread(force=false){
+ const box=$('thread'),bottom=box.scrollHeight-box.scrollTop-box.clientHeight<45;
+ box.replaceChildren();
+ for(const x of items.filter(x=>x.kind==='comment'&&x.dish===current.id)){
+ const row=el('div','',box);
+ el('b',x.author,row);
+ el('small',' · '+new Date(x.ms).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),row);
+ el('p',x.text,row);
+ }
+ if(!box.children.length)el('p','Пока тихо. Обсудим блюдо?',box);
+ if(force||bottom)box.scrollTop=box.scrollHeight;
+}
+function openSheet(d){
+ current=d;$('heading').textContent=d?.title||'Предложить блюдо';
+ $('warning').textContent='';$('comment').hidden=$('thread').hidden=!d;$('proposal').hidden=!!d;
+ $('category').value=Math.max(filter,0);$('message').value='';$('title').value='';
+ if(d)$('thread').replaceChildren();
+ sheet.showModal();if(d)thread(true);
+}
+$('add').onclick=()=>openSheet(null);$('close').onclick=()=>sheet.close();
+sheet.onclose=()=>{current=null};
+for(const form of [$('comment'),$('proposal')])form.onsubmit=async e=>{
+ e.preventDefault();
+ const value=$(current?'message':'title').value.trim(),g=+$('category').value;
+ if(!value){$('warning').textContent='Введите текст';return}
+ if(!demo&&(!ready||!navigator.onLine)){$('warning').textContent='Нет связи с базой. Попробуйте позже.';return}
+ const dish=current,button=form.querySelector('button');
+ button.disabled=true;$('warning').textContent='Сохраняем…';
+ try{
+ const id=await save({...dish?{kind:'comment',dish:dish.id,text:value}:{kind:'dish',title:value,g},author,uid});
+ if(!sheet.open||dish!==current)return;
+ $('warning').textContent='';
+ if(dish){$('message').value='';thread(true)}
+ else{sheet.close();filter=g;render();$('tabs').children[g+1].scrollIntoView({inline:'nearest',block:'nearest'});
+ const cards=$('menu').querySelectorAll('article');cards[cards.length-1]?.scrollIntoView({block:'center'})}
+ }catch{$('warning').textContent='Не удалось сохранить. Проверьте подключение и права доступа.'}
+ finally{button.disabled=false}
+};
+function show(n){
+ const u=tg?.initDataUnsafe?.user;
+ author=([u?.first_name,u?.last_name].filter(Boolean).join(' ').trim()||'Друг '+n).slice(0,100);
+ $('app').hidden=false;$('login').hidden=true;
+ $('status').textContent=demo?'Демо · только на этом устройстве':author+' · подключение…';
+ render();
+}
+async function start(){
+ if(demo){
+ if(location.protocol!=="file:")throw Error("Владелец ещё не подключил Firebase");
+ uid='demo';const key='festive-menu-v1';
+ items=JSON.parse(localStorage.getItem(key)||'[]');
+ save=async data=>{
+ const row={...data,id:crypto.randomUUID(),ms:Date.now()};
+ const next=[...items,row];localStorage.setItem(key,JSON.stringify(next));items=next;render();return row.id};
+ show(1);return;
+ }
+ const [app,A,F]=await Promise.all(['app','auth','firestore'].map(name=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+name+'.js')));
+ const instance=app.initializeApp(firebaseConfig),auth=A.getAuth(instance),db=F.getFirestore(instance),ref=F.collection(db,'menu');
+ $('login').hidden=false;
+ const token=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
+ const valid=/^[a-f0-9]{48}$/.test(token);
+ await auth.authStateReady();
+ if(!auth.currentUser&&!valid){
+ $('info').textContent='Откройте личную ссылку от организатора в Telegram.';return;
+ }
+ uid=(auth.currentUser||(await A.signInAnonymously(auth)).user).uid;
+ const member=F.doc(db,'members',uid);
+ const existing=await F.getDocFromServer(member);
+ if(existing.exists()){enter();return}
+ if(!valid){$('info').textContent='Для входа нужна личная ссылка от организатора.';return}
+ $('info').textContent='Приглашение одноразовое. Примите его на устройстве, с которого будете обсуждать меню.';
+ const accept=$('accept');accept.hidden=false;
+ accept.onclick=async()=>{
+ accept.disabled=true;
+ $('info').textContent='Подключаемся…';
+ try{
+ const batch=F.writeBatch(db);
+ batch.set(member,{token});
+ batch.set(F.doc(db,'claims',token),{uid});
+ await batch.commit();
+ enter();
+ }catch(e){
+ accept.disabled=false;
+ $('info').textContent=e.code==='permission-denied'?'Ссылка уже использована или недействительна. Попросите организатора проверить приглашение.':'Проверьте интернет и повторите попытку. '+e.code;
+ }
+ };
+ function enter(){
+ save=async data=>(await F.addDoc(ref,{...data,created:F.serverTimestamp()})).id;
+ show(uid.slice(0,4));
+ stop=F.onSnapshot(F.query(ref,F.orderBy('created')),{includeMetadataChanges:true},snap=>{
+ ready=!snap.metadata.fromCache;
+ $('status').textContent=author+(ready?' · в сети':' · ждём соединения');
+ items=snap.docs.map(doc=>{const x=doc.data({serverTimestamps:'estimate'});return {...x,id:doc.id,ms:x.created.toMillis()}});
+ render();
+ },err=>{ready=false;sheet.close();items=[];$('menu').replaceChildren();$('app').hidden=true;$('login').hidden=false;$('accept').hidden=true;$('info').textContent='Доступ закрыт. Обратитесь к организатору. '+err.code});
+ }
+}
+start().catch(e=>{$('error').textContent='Ошибка запуска. Проверьте сеть и настройки Firebase. '+e.message});
+</script></body></html>
